@@ -1,0 +1,935 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive tutorial comparing classical graph traversal algorithms and graph neural networks.">
+  <title>Graph Neural Networks (GNNs) vs. Classical Graph Traversal Algorithms</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="brand" href="#top">CSCI<span>201</span></a>
+    <nav aria-label="Main navigation">
+      <a href="#traversal">Traversal</a>
+      <a href="#representation">Representations</a>
+      <a href="#message-passing">Message Passing</a>
+      <a href="#receptive-field">Receptive Fields</a>
+      <a href="#architectures">GNN Architectures</a>
+      <a href="#applications">Applications</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="eyebrow">AN INTERACTIVE TUTORIAL</div>
+      <h1>Graph Neural Networks (GNNs) vs. Classical Graph Traversal Algorithms</h1>
+      <p class="hero-subtitle">
+        How do classical graph algorithms explore relationships, and how do
+        Graph Neural Networks learn from them?
+      </p>
+      <p>Prepared by Michelle Abarico and Jacob Cano
+      </p>
+      <div class="hero-tags">
+        <span>Graph Theory</span>
+        <span>BFS & DFS</span>
+        <span>Message Passing</span>
+        <span>Graph Neural Networks</span>
+      </div>
+      <a class="primary-link" href="#traversal">Explore the tutorial <span>↓</span></a>
+    </section>
+
+    <!-- 01: CLASSICAL TRAVERSAL -->
+    <section class="section" id="traversal">
+      <div class="section-heading">
+        <div class="section-number">01 · CLASSICAL GRAPH TRAVERSAL</div>
+        <h2>How do we explore a graph?</h2>
+        <p class="section-intro">
+          Classical graph algorithms follow explicit rules to visit nodes
+          and examine edges. Start with Breadth-First Search (BFS) and
+          Depth-First Search (DFS).
+        </p>
+      </div>
+
+      <div class="concept-grid">
+        <article class="concept-card">
+          <div class="concept-index">01</div>
+          <h3>Breadth-First Search</h3>
+          <p>
+            Explores a graph level by level. It visits a node's immediate
+            neighbors before moving farther away.
+          </p>
+          <div class="concept-meta">
+            <span>Data structure</span><strong>Queue (FIFO)</strong>
+          </div>
+          <div class="concept-meta">
+            <span>Typical use</span><strong>Unweighted shortest paths</strong>
+          </div>
+        </article>
+        <article class="concept-card">
+          <div class="concept-index">02</div>
+          <h3>Depth-First Search</h3>
+          <p>
+            Follows one path as far as possible before backtracking to
+            explore another branch.
+          </p>
+          <div class="concept-meta">
+            <span>Data structure</span><strong>Stack / recursion</strong>
+          </div>
+          <div class="concept-meta">
+            <span>Typical use</span><strong>Cycle detection, connectivity</strong>
+          </div>
+        </article>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-heading">
+          <div>
+            <div class="panel-label">INTERACTIVE PLAYGROUND</div>
+            <h3>Watch a traversal unfold</h3>
+            <p>Choose an algorithm and advance one step at a time.</p>
+          </div>
+          <div class="control-group">
+            <label for="traversal-mode">Algorithm</label>
+            <select id="traversal-mode">
+              <option value="bfs">Breadth-First Search</option>
+              <option value="dfs">Depth-First Search</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="demo-layout">
+          <div class="graph-stage">
+            <svg id="traversal-graph" class="graph-svg" viewBox="0 0 520 330"
+                 role="img" aria-label="Graph used for the BFS and DFS traversal demonstration"></svg>
+            <div class="legend">
+              <span><i class="legend-swatch neutral"></i> Unvisited</span>
+              <span><i class="legend-swatch active"></i> Current node</span>
+              <span><i class="legend-swatch visited"></i> Visited</span>
+              <span><i class="legend-swatch frontier"></i> Discovered</span>
+            </div>
+          </div>
+
+          <aside class="demo-sidebar">
+            <div class="status-block">
+              <div class="panel-label">CURRENT STATUS</div>
+              <div id="traversal-status" class="status-title">Ready to begin</div>
+              <p id="traversal-description" class="small-copy">
+                Start at node A. The algorithm will determine the order in
+                which the other nodes are explored.
+              </p>
+            </div>
+
+            <div class="metric-row">
+              <div class="metric">
+                <span class="metric-label">Steps</span>
+                <strong id="traversal-count">0</strong>
+              </div>
+              <div class="metric">
+                <span class="metric-label">Visited</span>
+                <strong id="visited-count">0 / 7</strong>
+              </div>
+            </div>
+
+            <div class="frontier-panel">
+              <div class="panel-label" id="frontier-label">QUEUE · FIFO</div>
+              <div id="frontier" class="token-list"><span class="muted">Empty</span></div>
+            </div>
+
+            <div class="frontier-panel">
+              <div class="panel-label">VISIT ORDER</div>
+              <div id="visit-order" class="token-list"><span class="muted">—</span></div>
+            </div>
+
+            <div class="button-row">
+              <button class="button button-primary" id="traversal-step">Next step</button>
+              <button class="button button-secondary" id="traversal-reset">Reset</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="note-strip">
+        <strong>Key idea:</strong> BFS and DFS determine <em>how</em> a graph is
+        explored. They do not, by themselves, learn node representations or
+        infer patterns from node features.
+      </div>
+    </section>
+
+    <!-- 02: GRAPH REPRESENTATION -->
+    <section class="section" id="representation">
+      <div class="section-heading">
+        <span class="section-number">02 · REPRESENTING A GRAPH</span>
+        <h2>One graph as multiple matrices</h2>
+        <p class="section-intro">
+          Consider a small social network with three people: Alice, Bob, and Charlie.
+          Each person is a node, and an undirected edge represents a friendship.
+          The same network can be represented numerically in several ways, with
+          each matrix capturing a different aspect of the graph.
+        </p>
+      </div>
+    
+      <div class="representation-layout">
+        <div class="representation-explanation">
+          <span class="panel-label">THE NETWORK</span>
+          <h3>Three friends, three nodes</h3>
+          <p>
+            Alice is friends with Bob and Charlie. Bob and Charlie are also friends.
+            Because friendship is mutual, every connection is undirected.
+          </p>
+          <p>
+            This means each person has two neighbors. The network is fully connected:
+            every person can reach every other person through a direct friendship.
+          </p>
+          <div class="graph-legend">
+            <span><i class="legend-dot"></i> Person / node</span>
+            <span><i class="legend-line"></i> Friendship / edge</span>
+          </div>
+          <div class="note-strip">
+            <strong>Key idea:</strong> A graph is the underlying structure.
+            Matrices are different ways of encoding information about that same structure.
+          </div>
+        </div>
+    
+        <div class="representation-graph-panel">
+          <div class="panel-label">UNDIRECTED FRIENDSHIP NETWORK</div>
+          <svg class="representation-graph" viewBox="0 0 440 300"
+               role="img" aria-label="Friendship network connecting Alice, Bob, and Charlie">
+            <line x1="220" y1="75" x2="100" y2="225" class="friendship-edge"/>
+            <line x1="220" y1="75" x2="340" y2="225" class="friendship-edge"/>
+            <line x1="100" y1="225" x2="340" y2="225" class="friendship-edge"/>
+    
+            <g class="representation-person" data-person="Alice">
+              <circle cx="220" cy="75" r="34" class="person-node"/>
+              <text x="220" y="81" class="person-initial">A</text>
+              <text x="220" y="127" class="person-name">Alice</text>
+            </g>
+            <g class="representation-person" data-person="Bob">
+              <circle cx="100" cy="225" r="34" class="person-node"/>
+              <text x="100" y="231" class="person-initial">B</text>
+              <text x="100" y="277" class="person-name">Bob</text>
+            </g>
+            <g class="representation-person" data-person="Charlie">
+              <circle cx="340" cy="225" r="34" class="person-node"/>
+              <text x="340" y="231" class="person-initial">C</text>
+              <text x="340" y="277" class="person-name">Charlie</text>
+            </g>
+          </svg>
+          <p class="graph-caption">
+            Three nodes · Three undirected edges · Degree 2 for every node
+          </p>
+        </div>
+      </div>
+    
+      <div class="representation-matrices">
+        <div class="representation-intro">
+          <span class="panel-label">NUMERICAL REPRESENTATIONS</span>
+          <h3>How does a graph become data?</h3>
+          <p>
+            Select a person to inspect their row in each matrix. Change the node
+            ordering to see how the matrix layout changes without changing the
+            underlying network.
+          </p>
+        </div>
+    
+        <div class="matrix-controls">
+          <div class="control-group">
+            <label for="matrix-node">Inspect a person</label>
+            <select id="matrix-node">
+              <option value="Alice">Alice</option>
+              <option value="Bob">Bob</option>
+              <option value="Charlie">Charlie</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="node-order">Matrix node order</label>
+            <select id="node-order">
+              <option value="default">Alice → Bob → Charlie</option>
+              <option value="reverse">Charlie → Bob → Alice</option>
+              <option value="degree">Highest degree first</option>
+            </select>
+          </div>
+        </div>
+    
+        <div class="matrix-grid" id="matrix-container">
+          <article class="matrix-card">
+            <span class="panel-label">STRUCTURE</span>
+            <h4>Adjacency matrix (A)</h4>
+            <p>
+              Records which pairs of nodes are connected. A value of 1 means
+              an edge exists; 0 means there is no direct edge.
+            </p>
+            <div class="matrix-display" id="adjacency-matrix"></div>
+            <p class="matrix-takeaway">
+              <strong>What it tells us:</strong> who is connected to whom.
+            </p>
+          </article>
+    
+          <article class="matrix-card">
+            <span class="panel-label">NODE ATTRIBUTES</span>
+            <h4>Feature matrix (X)</h4>
+            <p>
+              Stores attributes associated with each node. Here, each person
+              has an age and a number of posts.
+            </p>
+            <div class="matrix-display" id="feature-matrix"></div>
+            <p class="matrix-takeaway">
+              <strong>What it tells us:</strong> what information each node carries.
+            </p>
+          </article>
+    
+          <article class="matrix-card">
+            <span class="panel-label">CONNECTIVITY</span>
+            <h4>Degree matrix (D)</h4>
+            <p>
+              A diagonal matrix containing each node's degree: the number
+              of edges connected to that node.
+            </p>
+            <div class="matrix-display" id="degree-matrix"></div>
+            <p class="matrix-takeaway">
+              <strong>What it tells us:</strong> how many immediate neighbors each node has.
+            </p>
+          </article>
+        </div>
+    
+        <div class="representation-conclusion">
+          <strong>These matrices describe different things.</strong>
+          The adjacency matrix describes connections, the feature matrix
+          describes node attributes, and the degree matrix describes local
+          connectivity. Together, they provide a numerical representation
+          that a GNN can process.
+        </div>
+      </div>
+    </section>
+  
+
+    <!-- 03: MESSAGE PASSING -->
+    <section class="section" id="message-passing">
+      <div class="section-heading">
+        <div class="section-number">03 · THE GNN MECHANISM</div>
+        <h2>How does message passing work?</h2>
+        <p class="section-intro">
+          A GNN updates a node's representation by collecting information
+          from its neighbors. This process is repeated across layers.
+        </p>
+      </div>
+
+      <div class="formula-strip">
+        <div><span class="formula-step">01</span><strong>Message</strong><small>Neighbors send information</small></div>
+        <div class="formula-arrow">→</div>
+        <div><span class="formula-step">02</span><strong>Aggregate</strong><small>Combine incoming messages</small></div>
+        <div class="formula-arrow">→</div>
+        <div><span class="formula-step">03</span><strong>Update</strong><small>Compute a new representation</small></div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-heading">
+          <div>
+            <div class="panel-label">INTERACTIVE MESSAGE PASSING</div>
+            <h3>Follow the information flow</h3>
+            <p>Advance through the three operations to see how a node changes.</p>
+          </div>
+          <div class="control-group">
+            <label for="message-target">Target node</label>
+            <select id="message-target">
+              <option value="B">Node B</option>
+              <option value="A">Node A</option>
+              <option value="C">Node C</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="demo-layout">
+          <div class="graph-stage">
+            <svg id="message-graph" class="graph-svg" viewBox="0 0 520 330"
+                 role="img" aria-label="Graph for the message passing demonstration"></svg>
+            <div class="legend">
+              <span><i class="legend-swatch neutral"></i> Unchanged</span>
+              <span><i class="legend-swatch selected"></i> Target</span>
+              <span><i class="legend-swatch message"></i> Message flow</span>
+              <span><i class="legend-swatch processing"></i> Aggregating</span>
+              <span><i class="legend-swatch updated"></i> Updated</span>
+            </div>
+          </div>
+
+          <aside class="demo-sidebar">
+            <div class="phase-indicator">
+              <span id="phase-number">STEP 0 / 3</span>
+              <div class="phase-progress"><i id="phase-progress-fill"></i></div>
+            </div>
+            <h3 id="phase-title">Ready to begin</h3>
+            <p id="phase-description" class="small-copy">
+              Select a target node, then generate messages from its neighbors.
+            </p>
+
+            <div class="value-panel">
+              <div class="panel-label">NODE FEATURES</div>
+              <div id="feature-values" class="feature-values"></div>
+            </div>
+
+            <div class="value-panel">
+              <div class="panel-label">EXECUTION TRACE</div>
+              <div id="message-details" class="execution-trace">
+                No messages have been generated yet.
+              </div>
+            </div>
+
+            <div class="button-row">
+              <button class="button button-primary" id="message-step">Next step</button>
+              <button class="button button-secondary" id="message-reset">Reset</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="explanation-grid">
+        <article class="explanation-card">
+          <h3>1. Message generation</h3>
+          <p>
+            Each neighbor contributes information based on its current
+            representation. In a simple example, the neighbor's feature
+            vector is used as its message.
+          </p>
+        </article>
+        <article class="explanation-card">
+          <h3>2. Aggregation</h3>
+          <p>
+            The target combines incoming messages using an aggregation
+            function such as sum, mean, or max. The result does not depend
+            on the order in which neighbors are listed.
+          </p>
+        </article>
+        <article class="explanation-card">
+          <h3>3. Update</h3>
+          <p>
+            The target combines its previous representation with the
+            aggregated information to produce a new representation.
+            A learned neural network usually performs this update.
+          </p>
+        </article>
+      </div>
+
+      <div class="note-strip">
+        <strong>Important:</strong> This simulator uses a simplified mean
+        aggregation and averaging update to make the mechanics visible.
+        Real GNN architectures use learned transformations and may use
+        different aggregation functions.
+      </div>
+    </section>
+
+    <!-- 04: RECEPTIVE FIELD -->
+    <section class="section" id="receptive-field">
+      <div class="section-heading">
+        <div class="section-number">04 · LAYERS AND RECEPTIVE FIELDS</div>
+        <h2>How far can information travel?</h2>
+        <p class="section-intro">
+          Each message-passing layer expands the information available to a
+          node. After K layers, a node can incorporate information from
+          nodes up to K edges away.
+        </p>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-heading">
+          <div>
+            <div class="panel-label">INTERACTIVE RECEPTIVE FIELD</div>
+            <h3>Explore the effect of stacking layers</h3>
+            <p>Choose a center node and increase the number of layers.</p>
+          </div>
+          <div class="control-group">
+            <label for="center-node">Center node</label>
+            <select id="center-node">
+              <option value="A">Node A</option>
+              <option value="B">Node B</option>
+              <option value="C">Node C</option>
+              <option value="D">Node D</option>
+              <option value="E">Node E</option>
+              <option value="F">Node F</option>
+              <option value="G">Node G</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="layer-control">
+          <div class="layer-control-label">
+            <label for="layer-slider">Number of message-passing layers</label>
+            <strong><span id="layer-count">1</span> layer(s)</strong>
+          </div>
+          <input id="layer-slider" type="range" min="0" max="4" value="1" step="1">
+          <div class="range-labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        </div>
+
+        <div class="demo-layout">
+          <div class="graph-stage">
+            <svg id="layer-graph" class="graph-svg" viewBox="0 0 520 330"
+                 role="img" aria-label="Graph showing the receptive field around a selected node"></svg>
+            <div class="legend">
+              <span><i class="legend-swatch neutral"></i> Outside field</span>
+              <span><i class="legend-swatch selected"></i> Center node</span>
+              <span><i class="legend-swatch hop-one"></i> 1 hop</span>
+              <span><i class="legend-swatch hop-two"></i> 2 hops</span>
+              <span><i class="legend-swatch hop-three"></i> 3+ hops</span>
+            </div>
+          </div>
+
+          <aside class="demo-sidebar">
+            <div class="panel-label">INFORMATION REACH</div>
+            <h3 id="layer-explanation">One-hop neighborhood</h3>
+            <p class="small-copy" id="layer-description">
+              The center node can receive information from its immediate neighbors.
+            </p>
+            <div class="value-panel">
+              <div class="panel-label">NODES WITHIN REACH</div>
+              <div id="layer-details" class="reach-list"></div>
+            </div>
+          </aside>
+        </div>
+      </div>
+
+      <div class="note-strip">
+        <strong>Think of each layer as one communication round.</strong>
+        A two-layer GNN can incorporate information from two-hop neighbors,
+        while a three-layer GNN can incorporate information from three-hop
+        neighbors, subject to the graph's connectivity.
+      </div>
+    </section>
+
+    <!-- 05: ARCHITECTURES -->
+    <section class="section" id="architectures">
+      <div class="section-heading">
+        <div class="section-number">05 · GNN ARCHITECTURES</div>
+        <h2>Different ways to aggregate information</h2>
+        <p class="section-intro">
+          GNN architectures share the message-passing idea, but differ in
+          how they combine information from a node's neighbors.
+        </p>
+      </div>
+
+      <div class="architecture-demo">
+        <div class="architecture-tabs" role="tablist" aria-label="GNN architecture">
+          <button class="architecture-tab active" data-architecture="gcn" role="tab" aria-selected="true">GCN</button>
+          <button class="architecture-tab" data-architecture="sage" role="tab" aria-selected="false">GraphSAGE</button>
+          <button class="architecture-tab" data-architecture="gat" role="tab" aria-selected="false">GAT</button>
+        </div>
+
+        <div class="architecture-content">
+          <div class="architecture-copy">
+            <div class="panel-label">SELECTED ARCHITECTURE</div>
+            <h3 id="architecture-title">Graph Convolutional Network</h3>
+            <p id="architecture-description">
+              GCN combines a node's representation with those of its
+              neighbors using degree-normalized aggregation.
+            </p>
+            <div class="formula-box">
+              <div class="panel-label">SIMPLIFIED UPDATE FORMULA</div>
+              <div id="architecture-formula" class="formula-math">
+                H⁽ˡ⁺¹⁾ = σ(D̃⁻¹ᐟ² Ã D̃⁻¹ᐟ² H⁽ˡ⁾ W⁽ˡ⁾)
+              </div>
+            </div>
+            <div class="architecture-use">
+              <strong>Typical characteristic</strong>
+              <p id="architecture-use">
+                Uses normalized neighborhood information to update node features.
+              </p>
+            </div>
+          </div>
+
+          <div class="architecture-visual">
+            <div class="panel-label">CONCEPTUAL NEIGHBOR CONTRIBUTIONS</div>
+            <div id="weight-bars" class="weight-bars"></div>
+            <p class="small-copy">
+              Illustration only. These bars explain the aggregation idea;
+              they are not learned model weights or measured attention scores.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="architecture-summary">
+        <div><strong>GCN</strong><span>Normalized aggregation</span></div>
+        <div><strong>GraphSAGE</strong><span>Neighbor sampling and aggregation</span></div>
+        <div><strong>GAT</strong><span>Attention-weighted aggregation</span></div>
+      </div>
+    </section>
+
+    <!-- 06: APPLICATIONS -->
+    <section class="section" id="applications">
+      <div class="section-heading">
+        <span class="section-number">06 · WHAT CAN GNNs DO?</span>
+        <h2>Learning tasks on graphs</h2>
+        <p class="section-intro">
+          GNNs learn from both node features and graph structure. Depending on
+          the task, the model can make predictions about individual nodes,
+          relationships between nodes, or the graph as a whole.
+        </p>
+      </div>
+    
+      <div class="learning-tasks-grid">
+    
+        <!-- NODE-LEVEL TASK -->
+        <article class="learning-task-card">
+          <div class="learning-task-heading">
+            <span class="task-index">01</span>
+            <div>
+              <span class="panel-label">NODE-LEVEL</span>
+              <h3>Node classification</h3>
+            </div>
+          </div>
+    
+          <p>
+            Predict a property or category for an individual node.
+            The model uses the target node's features and information
+            gathered from its neighbors.
+          </p>
+    
+          <div class="learning-task-graph">
+            <svg viewBox="0 0 520 340" role="img"
+                 aria-label="Node-level task: node E is the prediction target, with B, D, and F as its neighbors">
+    
+              <g class="task-edges">
+                <line x1="100" y1="85" x2="260" y2="55"/>
+                <line x1="260" y1="55" x2="420" y2="85"/>
+                <line x1="100" y1="85" x2="100" y2="250"/>
+                <line x1="260" y1="55" x2="100" y2="250"/>
+                <line x1="260" y1="55" x2="260" y2="275"/>
+                <line x1="420" y1="85" x2="420" y2="250"/>
+                <line x1="100" y1="250" x2="260" y2="275"/>
+                <line x1="260" y1="275" x2="420" y2="250"/>
+              </g>
+    
+              <g class="task-nodes">
+                <circle cx="100" cy="85" r="24" class="neutral"/>
+                <circle cx="260" cy="55" r="24" class="context"/>
+                <circle cx="420" cy="85" r="24" class="neutral"/>
+                <circle cx="100" cy="250" r="24" class="context"/>
+                <circle cx="260" cy="275" r="24" class="target"/>
+                <circle cx="420" cy="250" r="24" class="context"/>
+    
+                <text x="100" y="86">A</text>
+                <text x="260" y="56">B</text>
+                <text x="420" y="86">C</text>
+                <text x="100" y="251">D</text>
+                <text x="260" y="276">E</text>
+                <text x="420" y="251">F</text>
+              </g>
+    
+              <text x="260" y="326" class="task-graph-caption">
+                Predict a label for node E
+              </text>
+            </svg>
+          </div>
+    
+          <div class="task-graph-legend">
+            <span><i class="legend-swatch target-swatch"></i> Target node</span>
+            <span><i class="legend-swatch context-swatch"></i> Neighbors</span>
+            <span><i class="legend-swatch neutral-swatch"></i> Other nodes</span>
+          </div>
+    
+          <div class="task-example-output">
+            <span class="panel-label">EXAMPLE OUTPUT</span>
+            <div class="example-result">
+              <span>Node E</span>
+              <strong>High activity</strong>
+            </div>
+          </div>
+    
+          <div class="task-applications">
+            <strong>Applications</strong>
+            <ul>
+              <li>User classification in social networks</li>
+              <li>Fraudulent account detection</li>
+              <li>Research paper topic classification</li>
+            </ul>
+          </div>
+        </article>
+    
+        <!-- EDGE-LEVEL TASK -->
+        <article class="learning-task-card">
+          <div class="learning-task-heading">
+            <span class="task-index">02</span>
+            <div>
+              <span class="panel-label">EDGE-LEVEL</span>
+              <h3>Link prediction</h3>
+            </div>
+          </div>
+    
+          <p>
+            Predict whether a relationship exists between two nodes.
+            The model can also classify the type of relationship represented
+            by an existing edge.
+          </p>
+    
+          <div class="learning-task-graph">
+            <svg viewBox="0 0 520 340" role="img"
+                 aria-label="Edge-level task: a candidate link between nodes D and F is shown as a dashed line">
+    
+              <g class="task-edges">
+                <line x1="100" y1="85" x2="260" y2="55"/>
+                <line x1="260" y1="55" x2="420" y2="85"/>
+                <line x1="100" y1="85" x2="100" y2="250"/>
+                <line x1="260" y1="55" x2="100" y2="250"/>
+                <line x1="260" y1="55" x2="260" y2="275"/>
+                <line x1="420" y1="85" x2="420" y2="250"/>
+                <line x1="100" y1="250" x2="260" y2="275"/>
+                <line x1="260" y1="275" x2="420" y2="250"/>
+              </g>
+    
+              <!-- Candidate relationship: not an existing edge -->
+              <line x1="100" y1="250" x2="420" y2="250"
+                    class="candidate-edge"/>
+    
+              <g class="task-nodes">
+                <circle cx="100" cy="85" r="24" class="neutral"/>
+                <circle cx="260" cy="55" r="24" class="context"/>
+                <circle cx="420" cy="85" r="24" class="neutral"/>
+                <circle cx="100" cy="250" r="24" class="target"/>
+                <circle cx="260" cy="275" r="24" class="context"/>
+                <circle cx="420" cy="250" r="24" class="target"/>
+    
+                <text x="100" y="86">A</text>
+                <text x="260" y="56">B</text>
+                <text x="420" y="86">C</text>
+                <text x="100" y="251">D</text>
+                <text x="260" y="276">E</text>
+                <text x="420" y="251">F</text>
+              </g>
+    
+              <text x="260" y="326" class="task-graph-caption">
+                Predict whether D and F should be connected
+              </text>
+            </svg>
+          </div>
+    
+          <div class="task-graph-legend">
+            <span><i class="legend-swatch target-swatch"></i> Candidate nodes</span>
+            <span><i class="legend-swatch context-swatch"></i> Context nodes</span>
+            <span><i class="legend-line candidate-swatch"></i> Candidate link</span>
+          </div>
+    
+          <div class="task-example-output">
+            <span class="panel-label">EXAMPLE OUTPUT</span>
+            <div class="example-result">
+              <span>Candidate link D–F</span>
+              <strong>Score: 0.87</strong>
+            </div>
+          </div>
+    
+          <div class="task-applications">
+            <strong>Applications</strong>
+            <ul>
+              <li>Friend recommendations</li>
+              <li>Knowledge graph completion</li>
+              <li>Drug–protein interaction prediction</li>
+            </ul>
+          </div>
+        </article>
+    
+        <!-- GRAPH-LEVEL TASK -->
+        <article class="learning-task-card">
+          <div class="learning-task-heading">
+            <span class="task-index">03</span>
+            <div>
+              <span class="panel-label">GRAPH-LEVEL</span>
+              <h3>Graph classification</h3>
+            </div>
+          </div>
+    
+          <p>
+            Predict a property or category for the entire graph.
+            Node representations are combined into a single graph-level
+            representation before making the prediction.
+          </p>
+    
+          <div class="learning-task-graph">
+            <svg viewBox="0 0 520 340" role="img"
+                 aria-label="Graph-level task: all nodes and edges are highlighted to indicate the entire graph is the prediction target">
+    
+              <g class="task-edges graph-target-edges">
+                <line x1="100" y1="85" x2="260" y2="55"/>
+                <line x1="260" y1="55" x2="420" y2="85"/>
+                <line x1="100" y1="85" x2="100" y2="250"/>
+                <line x1="260" y1="55" x2="100" y2="250"/>
+                <line x1="260" y1="55" x2="260" y2="275"/>
+                <line x1="420" y1="85" x2="420" y2="250"/>
+                <line x1="100" y1="250" x2="260" y2="275"/>
+                <line x1="260" y1="275" x2="420" y2="250"/>
+              </g>
+    
+              <g class="task-nodes">
+                <circle cx="100" cy="85" r="24" class="whole-graph"/>
+                <circle cx="260" cy="55" r="24" class="whole-graph"/>
+                <circle cx="420" cy="85" r="24" class="whole-graph"/>
+                <circle cx="100" cy="250" r="24" class="whole-graph"/>
+                <circle cx="260" cy="275" r="24" class="whole-graph"/>
+                <circle cx="420" cy="250" r="24" class="whole-graph"/>
+    
+                <text x="100" y="86">A</text>
+                <text x="260" y="56">B</text>
+                <text x="420" y="86">C</text>
+                <text x="100" y="251">D</text>
+                <text x="260" y="276">E</text>
+                <text x="420" y="251">F</text>
+              </g>
+    
+              <text x="260" y="326" class="task-graph-caption">
+                Predict a property of the entire graph
+              </text>
+            </svg>
+          </div>
+    
+          <div class="task-graph-legend">
+            <span><i class="legend-swatch whole-graph-swatch"></i> Entire graph</span>
+          </div>
+    
+          <div class="task-example-output">
+            <span class="panel-label">EXAMPLE OUTPUT</span>
+            <div class="example-result">
+              <span>Input graph</span>
+              <strong>Class B</strong>
+            </div>
+          </div>
+    
+          <div class="task-applications">
+            <strong>Applications</strong>
+            <ul>
+              <li>Molecular property prediction</li>
+              <li>Toxicity classification</li>
+              <li>Whole-network classification</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    
+      <div class="note-strip">
+        <strong>How the tasks differ:</strong> Node-level tasks predict node properties;
+        edge-level tasks predict relationships; graph-level tasks predict properties
+        of entire graphs. The same GNN can support different tasks depending on how
+        its learned representations are used.
+      </div>
+    </section>
+    <!-- <section class="closing">
+      <div class="section-number">THE BIG PICTURE</div>
+      <h2>From following connections<br>to learning from them.</h2>
+      <p>
+        Classical algorithms explicitly traverse graph structure to solve
+        defined problems. GNNs use that structure, together with node and
+        edge information, to learn representations that support prediction.
+      </p>
+      <a href="#top" class="back-top">Back to top ↑</a>
+    </section> -->
+
+
+<!-- 07: SOURCES -->
+<section class="section" id="big-picture">
+  <div class="section-heading">
+    <div class="section-number">07 · SOURCES</div>
+    <h2>References</h2>
+    <p class="section-intro">
+      Sources used in this tutorial, including research papers,
+      technical explanations, illustrated explanations, and learning resources on graph neural networks for further reading.
+    </p>
+  </div>
+
+  <div class="references-list">
+    <ol>
+      <li>
+        Anand, R. (2020, March 30).
+        <em>An illustrated guide to graph neural networks</em>.
+        Medium.
+        <a href="https://medium.com/dair-ai/an-illustrated-guide-to-graph-neural-networks-d5564a551783" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Berreda, M. (2024, January 5).
+        <em>Demystifying graph neural networks</em>.
+        Towards Data Science.
+        <a href="https://towardsdatascience.com/demystifying-graph-neural-networks-b36229ef6556/" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Hamilton, L. (2020).
+        <em>Graph representation learning: Synthesis lectures on artificial intelligence and machine learning</em> [E-book].
+        Morgan &amp; Claypool Publishers.
+        <a href="https://doi.org/10.1007/978-3-031-01588-5" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Kipf, T. (2016, September 30).
+        <em>Graph convolutional networks</em>.
+        <a href="https://tkipf.github.io/graph-convolutional-networks/" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Leskovec, J. (2026).
+        <em>CS224W: Machine learning with graphs</em>.
+        SNAP.
+        <a href="https://web.stanford.edu/class/cs224w/" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Ma, E. (n.d.).
+        <em>An attempt at demystifying graph deep learning</em>.
+        Essays on Data Science.
+        <a href="https://ericmjl.github.io/essays-on-data-science/machine-learning/graph-nets/" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Noble, J. (2025, February 19).
+        <em>What is a GNN (graph neural network)?</em>
+        IBM.
+        <a href="https://www.ibm.com/think/topics/graph-neural-network" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Sanchez-Lengeling, B., Reif, E., Pearce, A., &amp; Wiltschko, A. (2021).
+        <em>A gentle introduction to graph neural networks</em>.
+        Distill, <em>6</em>(8).
+        <a href="https://doi.org/10.23915/distill.00033" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Scarselli, F., Gori, M., Tsoi, A. C., Hagenbuchner, M., &amp; Monfardini, G. (2008).
+        The graph neural network model.
+        <em>IEEE Transactions on Neural Networks, 20</em>(1), 61–80.
+        <a href="https://doi.org/10.1109/tnn.2008.2005605" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Veličković, P., Casanova, A., Liò, P., Cucurull, G., Romero, A., &amp; Bengio, Y. (2017).
+        <em>Graph attention networks</em>.
+        OpenReview.net.
+        <a href="https://doi.org/10.17863/cam.48429" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Wang, Y., &amp; Zhao, J. (2025).
+        Research on the application of graph data structure and graph neural network in node classification/clustering tasks.
+        <em>arXiv</em>.
+        <a href="https://arxiv.org/html/2507.19527v1" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+
+      <li>
+        Zhou, J., Cui, G., Hu, S., Zhang, Z., Yang, C., Liu, Z., Wang, L., Li, C., &amp; Sun, M. (2020).
+        Graph neural networks: A review of methods and applications.
+        <em>AI Open, 1</em>, 57–81.
+        <a href="https://doi.org/10.1016/j.aiopen.2021.01.001" target="_blank" rel="noopener noreferrer">Read source ↗</a>
+      </li>
+    </ol>
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>CSCI 201</span>
+    <span>Graph Neural Networks (GNNs) vs Classical Graph Traversal Algorithms</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
